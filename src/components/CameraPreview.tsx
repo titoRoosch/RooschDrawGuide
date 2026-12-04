@@ -6,7 +6,13 @@ import {
   useCameraPermissions,
 } from 'expo-camera';
 
-export default function CameraPreview() {
+interface CameraPreviewProps {
+  torchEnabled: boolean;
+}
+
+export default function CameraPreview({
+  torchEnabled,
+}: CameraPreviewProps) {
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraReady, setCameraReady] = useState(false);
 
@@ -38,6 +44,7 @@ export default function CameraPreview() {
       <CameraView
         style={StyleSheet.absoluteFill}
         facing="back"
+        enableTorch={torchEnabled}
         onCameraReady={() => setCameraReady(true)}
       />
 

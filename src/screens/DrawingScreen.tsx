@@ -16,6 +16,7 @@ export default function DrawingScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [opacity, setOpacity] = useState(0.5);
   const [rotation, setRotation] = useState(0);
+  const [torchEnabled, setTorchEnabled] = useState(false);
 
   async function selectImage() {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -40,7 +41,7 @@ export default function DrawingScreen() {
 
   return (
     <View style={styles.container}>
-      <CameraPreview />
+      <CameraPreview torchEnabled={torchEnabled} />
 
       {imageUri && (
         <ImageOverlay
@@ -57,6 +58,18 @@ export default function DrawingScreen() {
         >
           <Text style={styles.buttonText}>
             {imageUri ? 'Trocar imagem' : 'Escolher imagem'}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.torchButton,
+            torchEnabled && styles.torchButtonActive,
+          ]}
+          onPress={() => setTorchEnabled(prev => !prev)}
+        >
+          <Text style={styles.torchButtonText}>
+            🔦 Lanterna: {torchEnabled ? 'Ligada' : 'Desligada'}
           </Text>
         </TouchableOpacity>
 
@@ -129,6 +142,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   buttonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  torchButton: {
+    backgroundColor: '#333',
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+  torchButtonActive: {
+    backgroundColor: '#b7791f',
+  },
+  torchButtonText: {
     color: '#fff',
     fontWeight: 'bold',
   },
