@@ -4,11 +4,13 @@ import { Image, StyleSheet } from 'react-native';
 interface ImageOverlayProps {
   uri: string;
   opacity: number;
+  rotation: number;
 }
 
 export default function ImageOverlay({
   uri,
   opacity,
+  rotation,
 }: ImageOverlayProps) {
   return (
     <Image
@@ -16,7 +18,8 @@ export default function ImageOverlay({
       style={[
         styles.image,
         {
-          opacity: opacity,
+          opacity,
+          transform: [{ rotate: `${rotation}deg` }],
         },
       ]}
       resizeMode="contain"

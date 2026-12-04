@@ -15,7 +15,7 @@ import ImageOverlay from '../components/ImageOverlay';
 export default function DrawingScreen() {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [opacity, setOpacity] = useState(0.5);
-  const [cameraKey, setCameraKey] = useState(0);
+  const [rotation, setRotation] = useState(0);
 
   async function selectImage() {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -26,20 +26,27 @@ export default function DrawingScreen() {
 
     if (!result.canceled) {
       setImageUri(result.assets[0].uri);
-
-      // Reinicia a câmera após retornar da galeria
-      setCameraKey(prev => prev + 1);
+      setRotation(0);
     }
+  }
+
+  function rotateLeft() {
+    setRotation(prev => prev - 90);
+  }
+
+  function rotateRight() {
+    setRotation(prev => prev + 90);
   }
 
   return (
     <View style={styles.container}>
-      <CameraPreview key={cameraKey} />
+      <CameraPreview />
 
       {imageUri && (
         <ImageOverlay
           uri={imageUri}
           opacity={opacity}
+          rotation={rotation}
         />
       )}
 
@@ -54,22 +61,48 @@ export default function DrawingScreen() {
         </TouchableOpacity>
 
         {imageUri && (
-          <View style={styles.sliderContainer}>
-            <Text style={styles.label}>
-              Transparência: {Math.round(opacity * 100)}%
-            </Text>
+          <>
+            <View style={styles.rotationControls}>
+              <TouchableOpacity
+                style={styles.rotationButton}
+                onPress={rotateLeft}
+              >
+                <Text style={styles.rotationButtonText}>
+                  ↶ 90°
+                </Text>
+              </TouchableOpacity>
 
-            <Slider
-              style={{ width: '100%' }}
-              minimumValue={0.1}
-              maximumValue={1}
-              value={opacity}
-              onValueChange={setOpacity}
-              minimumTrackTintColor="#ffffff"
-              maximumTrackTintColor="#888888"
-              thumbTintColor="#ffffff"
-            />
-          </View>
+              <Text style={styles.rotationLabel}>
+                {((rotation % 360) + 360) % 360}°
+              </Text>
+
+              <TouchableOpacity
+                style={styles.rotationButton}
+                onPress={rotateRight}
+              >
+                <Text style={styles.rotationButtonText}>
+                  ↷ 90°
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.sliderContainer}>
+              <Text style={styles.label}>
+                Transparência: {Math.round(opacity * 100)}%
+              </Text>
+
+              <Slider
+                style={{ width: '100%' }}
+                minimumValue={0.1}
+                maximumValue={1}
+                value={opacity}
+                onValueChange={setOpacity}
+                minimumTrackTintColor="#ffffff"
+                maximumTrackTintColor="#888888"
+                thumbTintColor="#ffffff"
+              />
+            </View>
+          </>
         )}
       </View>
     </View>
@@ -98,6 +131,29 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontWeight: 'bold',
+  },
+  rotationControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+  },
+  rotationButton: {
+    backgroundColor: '#333',
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+  rotationButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  rotationLabel: {
+    color: '#fff',
+    fontSize: 16,
+    minWidth: 45,
+    textAlign: 'center',
   },
   sliderContainer: {
     width: '100%',
