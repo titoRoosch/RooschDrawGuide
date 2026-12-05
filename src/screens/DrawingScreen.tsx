@@ -45,6 +45,7 @@ export default function DrawingScreen() {
 
       {imageUri && (
         <ImageOverlay
+          key={imageUri}
           uri={imageUri}
           opacity={opacity}
           rotation={rotation}
